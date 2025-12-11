@@ -86,6 +86,17 @@ for file in "${CONFIG_FILES[@]}"; do
   fi
 done
 
+# Save package list (pacman)
+if command -v pacman >/dev/null 2>&1; then
+  if pacman -Qqe > "$DOTFILES_DIR/pkglist.txt"; then
+    log "Saved package list to pkglist.txt"
+  else
+    log "Failed to save package list with pacman -Qqe"
+  fi
+else
+  log "pacman not found; skipping pkglist.txt"
+fi
+
 commit_message=${1:-"Update dotfiles $(date +%Y-%m-%d_%H-%M-%S)"}
 
 git -C "$DOTFILES_DIR" add .

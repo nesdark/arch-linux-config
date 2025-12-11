@@ -30,7 +30,7 @@ alias ollama-serve='OLLAMA_MODELS="/mnt/programming-projects/ollama-models" olla
 alias work="dev-session main"
 alias personal="dev-session personal"
 alias cheatsheet="kitty +kitten less ~/Notes/terminal-cheatsheet.md"
-alias savepc="save-dotfiles"
+savepc() { save-dotfiles "$@"; }
 if [ -f /usr/share/fzf/key-bindings.zsh ]; then
   source /usr/share/fzf/key-bindings.zsh
 fi
