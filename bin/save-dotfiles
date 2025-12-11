@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES_DIR=${DOTFILES_DIR:-"$HOME/dotfiles"}
+# Update these lists to cover what you care about
+CONFIG_DIRS=(
+  hypr
+  kitty
+  waybar
+  yazi
+  rofi
+  swaync
+  alacritty
+  mpv
+  gtk-3.0
+  gtk-4.0
+  zathura
+  nvim
+)
+CONFIG_FILES=(
+  "$HOME/.zshrc"
+  "$HOME/.p10k.zsh"
+  "$HOME/.config/mimeapps.list"
+  "$HOME/.config/dolphinrc"
+  "$HOME/.config/pavucontrol.ini"
+)
+EXTRA_DIRS=(
+  "$HOME/.local/bin"
+)
+
+log() {
+  printf '[dotbackup] %s\n' "$1"
+}
+
+if ! command -v git >/dev/null 2>&1; then
+  log "git is required; please install git first."
+  exit 1
+fi
+
+mkdir -p "$DOTFILES_DIR"
+
+if [ ! -d "$DOTFILES_DIR/.git" ]; then
+  log "Initializing git repo in $DOTFILES_DIR"
+  git -C "$DOTFILES_DIR" init >/dev/null
+fi
+
+copy_dir() {
+  local src=$1 dest=$2 label=$3
+  mkdir -p "$dest"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete "$src"/ "$dest"/
+  else
+    log "rsync not found; using cp -a for $label"
+    cp -a "$src"/. "$dest"/
+  fi
+  log "Updated $label"
+}
+
+for name in "${CONFIG_DIRS[@]}"; do
+  src="$HOME/.config/$name"
+  dest="$DOTFILES_DIR/$name"
+  if [ -d "$src" ]; then
+    copy_dir "$src" "$dest" "$name"
+  else
+    log "Skipping $name (not found at $src)"
+  fi
+done
+
+for src in "${EXTRA_DIRS[@]}"; do
+  label=$(basename "$src")
+  dest="$DOTFILES_DIR/$label"
+  if [ -d "$src" ]; then
+    copy_dir "$src" "$dest" "$label"
+  else
+    log "Skipping $label (not found at $src)"
+  fi
+done
+
+for file in "${CONFIG_FILES[@]}"; do
+  if [ -f "$file" ]; then
+    dest="$DOTFILES_DIR/$(basename "$file")"
+    cp -a "$file" "$dest"
+    log "Copied $(basename "$file")"
+  else
+    log "Skipping $(basename "$file") (not found at $file)"
+  fi
+done
+
+commit_message=${1:-"Update dotfiles $(date +%Y-%m-%d_%H-%M-%S)"}
+
+git -C "$DOTFILES_DIR" add .
+
+if git -C "$DOTFILES_DIR" diff --cached --quiet; then
+  log "No changes to commit."
+else
+  git -C "$DOTFILES_DIR" commit -m "$commit_message"
+  log "Committed: $commit_message"
+fi
+
+# Push to remote if available
+if git -C "$DOTFILES_DIR" rev-parse --verify HEAD >/dev/null 2>&1; then
+  remote=${DOTFILES_REMOTE:-$(git -C "$DOTFILES_DIR" remote | head -n1)}
+
+  if [ -z "$remote" ]; then
+    log "No git remote configured; skipped push. Add one with: git -C \"$DOTFILES_DIR\" remote add origin <url>"
+  else
+    branch=$(git -C "$DOTFILES_DIR" rev-parse --abbrev-ref HEAD)
+    if git -C "$DOTFILES_DIR" push "$remote" "$branch"; then
+      log "Pushed to $remote/$branch"
+    else
+      log "git push failed; please check credentials/network and push manually."
+    fi
+  fi
+else
+  log "No commits yet; skipping push."
+fi

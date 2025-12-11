@@ -1,0 +1,59 @@
+@import "~/.config/rofi/wallust/colors-rofi.rasi"
+
+configuration {
+    font: "JetBrainsMono Nerd Font 11";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    drun-display-format: "{name}";
+    disable-history: false;
+    matching: "fuzzy";
+    cycle: true;
+    scrollbar: false;
+}
+
+window {
+    transparency: "real";
+    background-color: @background;
+    border: 2px;
+    border-color: @border-color;
+    padding: 14px;
+    width: 40%;
+}
+
+mainbox {
+    spacing: 8px;
+}
+
+prompt {
+    padding: 8px 10px;
+    text-color: @foreground;
+}
+
+entry {
+    padding: 8px 10px;
+    background-color: @normal-background;
+    text-color: @foreground;
+    border: 1px;
+    border-color: @border-color;
+}
+
+listview {
+    lines: 12;
+    columns: 1;
+    spacing: 6px;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+element selected {
+    background-color: @selected-normal-background;
+    text-color: @selected-normal-foreground;
+}
+
+element-icon {
+    size: 38;
+}

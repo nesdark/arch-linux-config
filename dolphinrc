@@ -1,0 +1,14 @@
+[ExtractDialog]
+1600x900 screen: Window-Maximized=true
+DirHistory[$e]=$HOME/Downloads/
+
+[General]
+Version=202
+ViewPropsTimestamp=2025,12,9,16,8,16
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
